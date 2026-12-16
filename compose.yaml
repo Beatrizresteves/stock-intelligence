@@ -1,0 +1,9 @@
+services:
+  ingestion:
+    build: .
+    container_name: stock-ingestion
+
+    volumes:
+      - ./outputs:/app/outputs
+
+    command: python -m src.ingestion
