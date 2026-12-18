@@ -60,6 +60,31 @@ services:
     command: python -m src.flow
     restart: unless-stopped
 
+  api:
+    <<: *app
+    container_name: stock-api
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./outputs:/app/outputs
+    command: >
+      uvicorn src.api:app
+      --host 0.0.0.0
+      --port 8000
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+
 volumes:
   mlflow-data:
   prefect-data:
