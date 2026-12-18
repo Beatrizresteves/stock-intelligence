@@ -82,9 +82,12 @@ def build_features(products, sales, as_of):
     return df.reset_index(drop=True)
 
 
-def process_features(as_of):
+def process_features(as_of, validated=None):
 
-    products, sales, inventory = validate_source(as_of)
+    if validated is None:
+        validated = validate_source(as_of)
+
+    products, sales, inventory = validated
 
     features = build_features(products, sales, as_of)
 
